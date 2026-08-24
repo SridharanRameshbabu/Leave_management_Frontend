@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pending Approvals - JS Infotech</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="css/style.css?v=1.2">
+    <link rel="icon" type="image/png" href="assets/images/js-logo.png">
+</head>
+
+<body class="bg-light">
+    <div id="navbar"></div>
+
+    <div class="main-content">
+        <div class="container-fluid px-4">
+            <div class="page-header">
+                <h1><i class="bi bi-check-circle me-3"></i>Pending Approvals</h1>
+                <p class="text-muted mb-0">Review and approve leave requests</p>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-hourglass-split me-2"></i>Pending Leave Requests</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Employee</th>
+                                    <th>Leave Type</th>
+                                    <th>Dates</th>
+                                    <th>Duration</th>
+                                    <th>Balance</th>
+                                    <th>Status</th>
+                                    <th>Documents</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="pendingTable">
+                                <tr>
+                                    <td colspan="7" class="text-center text-muted">Loading...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Action Modal -->
+    <div class="modal fade" id="actionModal">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="actionTitle"></h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="requestDetails"></div>
+                    <form id="actionForm">
+                        <input type="hidden" id="requestId">
+                        <input type="hidden" id="actionType">
+
+                        <div id="rejectionReasonDiv" style="display: none;" class="mb-3">
+                            <label for="rejectionReason" class="form-label">Rejection Reason*</label>
+                            <textarea class="form-control" id="rejectionReason" rows="3"
+                                placeholder="Enter reason for rejection..."></textarea>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="approvalDocument" class="form-label">Approval Document (optional)</label>
+                            <input type="file" class="form-control" id="approvalDocument">
+                            <small class="text-muted">Upload supporting document if needed</small>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" onclick="submitAction()">Confirm</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/config.js"></script>
+    <script src="js/auth.js?v=1.1"></script>
+    <script src="js/api.js?v=1.1"></script>
+    <script src="js/common.js?v=1.1"></script>
+    <script>
+        if (!initializePage(['team_leader', 'hr', 'super_admin'])) { }
+
+        const role = getUserRole();
+        let pendingRequests = [];
+        let actionModal;
+
+        async function loadPending() {
+            try {
+                pendingRequests = await LeaveAPI.getPending();
+                displayPending();
+            } catch (error) {
+                document.getElementById('pendingTable').innerHTML = `
+                    <tr><td colspan="7" class="text-center text-danger">Error loading requests</td></tr>
+                `;
+            }
+        }
+
+        function displayPending() {
+            const tbody = document.getElementById('pendingTable');
+            tbody.innerHTML = '';
+
+            if (pendingRequests.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" class="text-center text-muted">No pending requests</td></tr>`;
+                return;
+            }
+
+            pendingRequests.forEach(req => {
+                const employee = req.employee || {};
+                const balance = employee.leaveBalances?.find(b => b.leaveType === req.leaveType);
+
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>
+                        <strong>${employee.name || 'N/A'}</strong><br>
+                        <small class="text-muted">${employee.designation || ''}</small>
+                    </td>
+                    <td>
+                        <div class="d-flex align-items-center">
+                            <div class="me-3">
+                                ${getLeaveTypeBadge(req.leaveType)}
+                                ${req.isMedicalDocument ? '<span class="badge bg-danger ms-1" style="font-size: 0.65rem;">Medical</span>' : ''}
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        ${formatDate(req.startDate, 'short')} to<br>
+                        ${formatDate(req.endDate, 'short')}
+                    </td>
+                    <td>${req.duration} day(s)</td>
+                    <td>
+                        ${balance ? `
+                            <span class="badge bg-info">${balance.remaining} left</span>
+                        ` : 'N/A'}
+                    </td>
+                    <td>${getStatusBadge(req.status)}</td>
+                    <td>
+                        <div class="d-flex gap-1">
+                            ${req.approvalDocument ? `
+                                <a href="${API_BASE_URL.replace('/api', '')}/${req.approvalDocument}" target="_blank" class="btn btn-xs btn-outline-primary" title="Medical Certificate">
+                                    <i class="bi bi-file-earmark-medical"></i>
+                                </a>
+                            ` : ''}
+                            ${req.dischargeDocument ? `
+                                <a href="${API_BASE_URL.replace('/api', '')}/${req.dischargeDocument}" target="_blank" class="btn btn-xs btn-outline-info" title="Discharge Certificate">
+                                    <i class="bi bi-file-earmark-text"></i>
+                                </a>
+                            ` : ''}
+                            ${(!req.approvalDocument && !req.dischargeDocument) ? '<span class="text-muted small">None</span>' : ''}
+                        </div>
+                    </td>
+                    <td>
+                        <button class="btn btn-sm btn-success me-1" onclick="openAction(${req.id}, 'approved')">
+                            <i class="bi bi-check"></i>
+                        </button>
+                        <button class="btn btn-sm btn-danger me-1" onclick="openAction(${req.id}, 'rejected')">
+                            <i class="bi bi-x"></i>
+                        </button>
+                        ${role === 'team_leader' && req.status === 'pending_tl' ? `
+                        <button class="btn btn-sm btn-warning" onclick="openAction(${req.id}, 'pending_hr')" title="Forward to HR">
+                            <i class="bi bi-arrow-right"></i> HR
+                        </button>
+                        ` : ''}
+                        ${role === 'hr' && req.status === 'pending_hr' ? `
+                        <button class="btn btn-sm btn-warning" onclick="openAction(${req.id}, 'pending_md')" title="Forward to MD">
+                            <i class="bi bi-arrow-right"></i> MD
+                        </button>
+                        ` : ''}
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function openAction(id, action) {
+            const req = pendingRequests.find(r => r.id === id);
+            if (!req) return;
+
+            document.getElementById('requestId').value = id;
+            document.getElementById('actionType').value = action;
+
+            const titles = {
+                'approved': 'Approve Leave Request',
+                'rejected': 'Reject Leave Request',
+                'pending_hr': 'Forward Request to HR',
+                'pending_md': 'Forward Request to MD'
+            };
+            document.getElementById('actionTitle').textContent = titles[action] || 'Action';
+
+            document.getElementById('requestDetails').innerHTML = `
+                <div class="alert alert-info mb-3">
+                    <strong>Employee:</strong> ${req.employee?.name}<br>
+                    <strong>Leave Type:</strong> ${req.leaveType}<br>
+                    <strong>Duration:</strong> ${req.duration} day(s)<br>
+                    <strong>Reason:</strong> ${req.reason || 'No reason'}
+                </div>
+                ${(req.approvalDocument || req.dischargeDocument) ? `
+                <div class="card mb-3 border-info">
+                    <div class="card-header bg-info-subtle border-info py-2">
+                        <i class="bi bi-paperclip me-2"></i><strong>Attached Documents</strong>
+                    </div>
+                    <div class="card-body py-2">
+                        <div class="d-flex flex-wrap gap-2">
+                            ${req.approvalDocument ? `
+                                <a href="${API_BASE_URL.replace('/api', '')}/${req.approvalDocument}" target="_blank" class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-file-earmark-medical me-1"></i> Medical Certificate
+                                </a>
+                            ` : ''}
+                            ${req.dischargeDocument ? `
+                                <a href="${API_BASE_URL.replace('/api', '')}/${req.dischargeDocument}" target="_blank" class="btn btn-sm btn-outline-info">
+                                    <i class="bi bi-file-earmark-text me-1"></i> Discharge Certificate
+                                </a>
+                            ` : ''}
+                        </div>
+                    </div>
+                </div>
+                ` : ''}
+            `;
+
+            if (action === 'rejected') {
+                document.getElementById('rejectionReasonDiv').style.display = 'block';
+                document.getElementById('rejectionReason').required = true;
+            } else {
+                document.getElementById('rejectionReasonDiv').style.display = 'none';
+                document.getElementById('rejectionReason').required = false;
+            }
+
+            actionModal = new bootstrap.Modal(document.getElementById('actionModal'));
+            actionModal.show();
+        }
+
+        async function submitAction() {
+            const id = document.getElementById('requestId').value;
+            const status = document.getElementById('actionType').value;
+            const rejectionReason = document.getElementById('rejectionReason').value;
+            const fileInput = document.getElementById('approvalDocument');
+
+            if (status === 'rejected' && !rejectionReason.trim()) {
+                showAlert('error', 'Please provide a rejection reason');
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('status', status);
+            if (rejectionReason) formData.append('rejectionReason', rejectionReason);
+            if (fileInput.files[0]) formData.append('approvalDocument', fileInput.files[0]);
+
+            try {
+                showLoading();
+                await LeaveAPI.updateStatus(id, formData);
+                hideLoading();
+
+                showAlert('success', `Leave request ${status} successfully!`);
+                actionModal.hide();
+                loadPending();
+            } catch (error) {
+                hideLoading();
+                showAlert('error', error.message || 'Failed to process request');
+            }
+        }
+
+        loadPending();
+    </script>
+</body>
+
+</html>

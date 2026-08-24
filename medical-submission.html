@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Submit Medical Documents - JS Infotech</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="icon" type="image/png" href="assets/images/js-logo.png">
+</head>
+
+<body class="bg-light">
+    <!-- Navbar -->
+    <div id="navbar"></div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <div class="container-fluid px-4">
+            <!-- Page Header -->
+            <div class="page-header">
+                <h1 class="text-danger"><i class="bi bi-file-earmark-medical me-3"></i>Post-Recovery Medical Submission
+                </h1>
+                <p class="text-muted mb-0">Submit mandatory medical certificates and optional discharge summaries.</p>
+            </div>
+
+            <div class="row justify-content-center">
+                <div class="col-lg-8">
+                    <div class="card border-danger border-opacity-25 shadow-sm">
+                        <div class="card-header bg-danger bg-opacity-10 py-3">
+                            <h5 class="mb-0 text-danger"><i class="bi bi-shield-check me-2"></i>Medical Documentation
+                                Form
+                            </h5>
+                        </div>
+                        <div class="card-body p-4">
+                            <div class="alert alert-warning small mb-4">
+                                <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                                <strong>Important:</strong> This workflow is strictly for sick leave verification. This
+                                application will bypass your Team Leader and go directly to Human Resources for review.
+                            </div>
+
+                            <form id="medicalSubmissionForm">
+                                <div class="row mb-3">
+                                    <div class="col-md-6">
+                                        <label for="startDate" class="form-label fw-bold">Absence Start Date*</label>
+                                        <input type="date" class="form-control" id="startDate" required>
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <label for="endDate" class="form-label fw-bold">Absence End Date*</label>
+                                        <input type="date" class="form-control" id="endDate" required>
+                                    </div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label text-muted small">Total Absence Duration</label>
+                                    <input type="text" class="form-control bg-light" id="duration" readonly
+                                        value="0 days">
+                                </div>
+
+                                <hr class="my-4">
+
+                                <div class="mb-4">
+                                    <label for="medicalCertificate" class="form-label fw-bold text-danger">Medical
+                                        Certificate (Required)*</label>
+                                    <input class="form-control border-danger" type="file" id="medicalCertificate"
+                                        accept=".pdf,.jpg,.jpeg,.png" required>
+                                    <div class="form-text">Must clearly state the recommended rest period. (PDF/JPG/PNG)
+                                    </div>
+                                </div>
+
+                                <div class="mb-4">
+                                    <label for="dischargeCertificate" class="form-label fw-bold">Discharge Summary
+                                        (Optional)</label>
+                                    <input class="form-control" type="file" id="dischargeCertificate"
+                                        accept=".pdf,.jpg,.jpeg,.png">
+                                    <div class="form-text">Provide if you were hospitalized. (PDF/JPG/PNG)</div>
+                                </div>
+
+                                <div class="mb-4">
+                                    <label for="reason" class="form-label fw-bold">Additional Comments / Reason</label>
+                                    <textarea class="form-control" id="reason" rows="3"
+                                        placeholder="Briefly describe your illness or recovery status..."></textarea>
+                                </div>
+
+                                <div class="d-grid gap-2 d-md-flex justify-content-md-end pt-3">
+                                    <button type="button" class="btn btn-outline-secondary px-4"
+                                        onclick="window.location.href='dashboard.html'">
+                                        Cancel
+                                    </button>
+                                    <button type="submit" class="btn btn-danger px-4">
+                                        <i class="bi bi-cloud-arrow-up me-2"></i>Submit to HR
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- App Scripts -->
+    <script src="js/config.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/common.js"></script>
+    <script src="js/pages/medical-submission.js"></script>
+</body>
+
+</html>

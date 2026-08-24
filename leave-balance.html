@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Leave Balance Allocation - JS Infotech</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="css/style.css?v=1.2">
+    <link rel="icon" type="image/png" href="assets/images/js-logo.png">
+</head>
+
+<body class="bg-light">
+    <div id="navbar"></div>
+
+    <div class="main-content">
+        <div class="container-fluid px-4">
+            <div class="page-header">
+                <h1><i class="bi bi-wallet2 me-3"></i>Leave Balance Allocation</h1>
+                <p class="text-muted mb-0">Allocate leave balance to employees</p>
+            </div>
+
+            <div class="row">
+                <div class="col-md-4 mb-4">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0"><i class="bi bi-plus-circle me-2"></i>Allocate Balance</h5>
+                        </div>
+                        <div class="card-body">
+                            <form id="allocateForm">
+                                <div class="mb-3">
+                                    <label class="form-label">Select Employee*</label>
+                                    <select class="form-select" id="employeeId" required>
+                                        <option value="">Choose employee...</option>
+                                    </select>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label">Policy Year*</label>
+                                    <input type="number" class="form-control" id="policyYear" required value="2026">
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label">Leave Type*</label>
+                                    <input type="text" class="form-control" id="leaveType" required
+                                        placeholder="e.g., casual, sick, earned">
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label">Allocated Days*</label>
+                                    <input type="number" class="form-control" id="allocatedDays" step="0.5" required>
+                                </div>
+
+                                <button type="submit" class="btn btn-primary w-100">
+                                    <i class="bi bi-check-circle me-2"></i>Allocate
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-8">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0"><i class="bi bi-search me-2"></i>View Employee Balance</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="mb-3">
+                                <select class="form-select" id="viewEmployeeId" onchange="viewBalance()">
+                                    <option value="">Select employee to view balance...</option>
+                                </select>
+                            </div>
+
+                            <div id="balanceDisplay">
+                                <p class="text-muted text-center">Select an employee to view their leave balance</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Balance Modal -->
+    <div class="modal fade" id="balanceModal">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Edit Leave Balance</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="balanceUpdateForm">
+                        <input type="hidden" id="editEmployeeId">
+                        <input type="hidden" id="editLeaveType">
+
+                        <div class="mb-3">
+                            <label class="form-label">Leave Type</label>
+                            <input type="text" class="form-control" id="displayLeaveType" readonly disabled>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Total Allocated</label>
+                            <input type="number" class="form-control" id="editAllocated" step="0.5" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Total Used</label>
+                            <input type="number" class="form-control" id="editUsed" step="0.5" required>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" onclick="saveBalanceUpdate()">Update Balance</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/config.js"></script>
+    <script src="js/auth.js?v=1.1"></script>
+    <script src="js/api.js?v=1.1"></script>
+    <script src="js/common.js?v=1.2"></script>
+    <script>
+        if (!initializePage(['hr', 'super_admin'])) { }
+
+        async function loadEmployees() {
+            try {
+                const users = await UserAPI.getAll();
+                const employeeDropdown = document.getElementById('employeeId');
+                const viewDropdown = document.getElementById('viewEmployeeId');
+
+                users.forEach(user => {
+                    const option1 = document.createElement('option');
+                    option1.value = user.id;
+                    option1.textContent = `${user.name} (${user.email})`;
+                    employeeDropdown.appendChild(option1);
+
+                    const option2 = option1.cloneNode(true);
+                    viewDropdown.appendChild(option2);
+                });
+            } catch (error) {
+                showAlert('error', 'Failed to load employees');
+            }
+        }
+
+        document.getElementById('allocateForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const employeeId = document.getElementById('employeeId').value;
+            const balanceData = {
+                policyYear: parseInt(document.getElementById('policyYear').value),
+                leaveType: document.getElementById('leaveType').value.trim(),
+                allocated: parseFloat(document.getElementById('allocatedDays').value)
+            };
+
+            try {
+                showLoading();
+                await BalanceAPI.allocate(employeeId, balanceData);
+                hideLoading();
+                showAlert('success', 'Leave balance allocated successfully!');
+                document.getElementById('allocateForm').reset();
+
+                // Refresh view if same employee selected
+                if (document.getElementById('viewEmployeeId').value === employeeId) {
+                    viewBalance();
+                }
+            } catch (error) {
+                hideLoading();
+                showAlert('error', error.message || 'Failed to allocate balance');
+            }
+        });
+
+        async function viewBalance() {
+            const employeeId = document.getElementById('viewEmployeeId').value;
+
+            if (!employeeId) {
+                document.getElementById('balanceDisplay').innerHTML = `
+                    <p class="text-muted text-center">Select an employee to view their leave balance</p>
+                `;
+                return;
+            }
+
+            try {
+                showLoading();
+                const balances = await BalanceAPI.getEmployee(employeeId);
+                hideLoading();
+
+                if (!balances || balances.message || !balances.leaveTypes || Object.keys(balances.leaveTypes).length === 0) {
+                    document.getElementById('balanceDisplay').innerHTML = `
+                        <div class="alert alert-info">
+                            <i class="bi bi-info-circle me-2"></i>
+                            No leave balance allocated for this employee yet.
+                        </div>
+                    `;
+                    return;
+                }
+
+                let html = '<div class="table-responsive">';
+                html += '<table class="table table-striped">';
+                html += '<thead><tr><th>Leave Type</th><th>Year</th><th>Allocated</th><th>Used</th><th>Remaining</th><th>Actions</th></tr></thead>';
+                html += '<tbody>';
+
+                Object.entries(balances.leaveTypes).forEach(([leaveType, balance]) => {
+                    // Capitalize first letter of leave type
+                    const displayType = leaveType.charAt(0).toUpperCase() + leaveType.slice(1);
+
+                    html += `
+                        <tr>
+                            <td><strong>${displayType}</strong></td>
+                            <td>${balances.policyYear}</td>
+                            <td>${balance.allocated}</td>
+                            <td>${balance.used}</td>
+                            <td><span class="badge bg-primary">${balance.remaining}</span></td>
+                            <td>
+                                <button class="btn btn-sm btn-info" onclick="openEditBalanceModal('${balances.employeeId}', '${leaveType}', ${balance.allocated}, ${balance.used})" title="Edit Balance">
+                                    <i class="bi bi-pencil"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    `;
+                });
+
+                html += '</tbody></table></div>';
+                document.getElementById('balanceDisplay').innerHTML = html;
+            } catch (error) {
+                hideLoading();
+                document.getElementById('balanceDisplay').innerHTML = `
+                    <div class="alert alert-danger">
+                        <i class="bi bi-exclamation-circle me-2"></i>
+                        Error loading balance
+                    </div>
+                `;
+            }
+        }
+
+        let balanceModal;
+
+        function openEditBalanceModal(employeeId, leaveType, allocated, used) {
+            document.getElementById('editEmployeeId').value = employeeId;
+            document.getElementById('editLeaveType').value = leaveType;
+            document.getElementById('displayLeaveType').value = leaveType.charAt(0).toUpperCase() + leaveType.slice(1);
+            document.getElementById('editAllocated').value = allocated;
+            document.getElementById('editUsed').value = used;
+
+            if (!balanceModal) {
+                balanceModal = new bootstrap.Modal(document.getElementById('balanceModal'));
+            }
+            balanceModal.show();
+        }
+
+        async function saveBalanceUpdate() {
+            const employeeId = document.getElementById('editEmployeeId').value;
+            const leaveType = document.getElementById('editLeaveType').value;
+            const allocated = parseFloat(document.getElementById('editAllocated').value);
+            const used = parseFloat(document.getElementById('editUsed').value);
+
+            if (used > allocated) {
+                showAlert('error', 'Used leaves cannot exceed allocated leaves');
+                return;
+            }
+
+            try {
+                showLoading();
+                await BalanceAPI.update(employeeId, { leaveType, allocated, used });
+                hideLoading();
+                showAlert('success', 'Balance updated successfully!');
+                balanceModal.hide();
+                viewBalance(); // Refresh the table
+            } catch (error) {
+                hideLoading();
+                showAlert('error', error.message || 'Failed to update balance');
+            }
+        }
+
+        loadEmployees();
+    </script>
+</body>
+
+</html>

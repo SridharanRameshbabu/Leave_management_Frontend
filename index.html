@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - JS Infotech</title>
+        <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="icon" type="image/png" href="assets/images/js-logo.png">
+</head>
+
+<body>
+    <div class="container-fluid min-vh-100 p-0 overflow-hidden bg-light">
+        <div class="row g-0 min-vh-100">
+            <!-- Left Side - Branding/Hero -->
+            <div class="col-lg-6 d-none d-lg-flex flex-column justify-content-center align-items-center position-relative"
+                style="background: var(--gradient-primary); color: white;">
+                <!-- Decorative SVG Background -->
+                <div class="position-absolute top-0 start-0 w-100 h-100"
+                    style="background: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNDQwIDMyMCI+PHBhdGggZmlsbD0icmdiYSgyNTUsIDI1NSwgMjU1LCAwLjA1KSIgZmlsbC1vcGFjaXR5PSIxIiBkPSJNMDEsMjI0TDQ4LDIxMy4zQzk2LDIwMywxOTIsMTgxLDI4OCwxODEuM0MzODQsMTgxLDQ4MCwyMDMsNTc2LDE5Ny4zQzY3MiwxOTIsNzY4LDE2MCw4NjQsMTM4LjdDOTYwLDExNywxMDU2LDEwNywxMTUyLDExMkMxMjQ4LDExNywxMzQ0LDEzOSwxMzkyLDE0OS4zTDE0NDAsMTYwTDE0NDAsMzIwTDEzOTIsMzIwQzEzNDQsMzIwLDEyNDgsMzIwLDExNTIsMzIwQzEwNTYsMzIwLDk2MCwzMjAsODY0LDMyMEM3NjgsMzIwLDY3MiwzMjAsNTc2LDMyMEM0ODAsMzIwLDM4NCwzMjAsMjg4LDMyMEMxOTIsMzIwLDk2LDMyMCw0OCwzMjBMMCwzMjBaIj48L3BhdGg+PC9zdmc+') bottom/cover no-repeat;">
+                </div>
+
+                <div class="z-2 text-center p-5">
+                    <div class="mb-4">
+                        <img src="assets/images/js.png" alt="JS Logo" class="opacity-100"
+                            style="height: 5rem; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.2));">
+                    </div>
+                    <h1 class="display-4 fw-bolder mb-3" style="letter-spacing: -1px;">JS Infotech</h1>
+                    <p class="lead opacity-75 mx-auto" style="max-width: 400px; font-weight: 300;">Elevating workplace
+                        experience with seamless leave management and employee operations.</p>
+                </div>
+            </div>
+
+            <!-- Right Side - Login Form -->
+            <div class="col-lg-6 d-flex flex-column justify-content-center align-items-center bg-white p-4">
+                <div class="w-100" style="max-width: 440px;">
+                    <div class="text-center mb-5 d-lg-none">
+                        <img src="assets/images/js.png" alt="JS Logo" style="height: 3rem;">
+                        <h2 class="mt-2 fw-bolder text-dark">JS Infotech</h2>
+                    </div>
+
+                    <div class="mb-5">
+                        <h2 class="fw-bolder mb-2 text-dark" style="letter-spacing: -0.5px;">Welcome back</h2>
+                        <p class="text-muted">Please enter your details to sign in.</p>
+                    </div>
+
+                    <form id="loginForm">
+                        <div class="form-floating mb-4">
+                            <input type="email" class="form-control form-control-lg bg-light border-0" id="email"
+                                placeholder="name@example.com" required style="border-radius: 0.75rem;">
+                            <label for="email" class="text-muted"><i class="bi bi-envelope me-2"></i>Email
+                                address</label>
+                        </div>
+
+                        <div class="form-floating mb-4">
+                            <input type="password" class="form-control form-control-lg bg-light border-0" id="password"
+                                placeholder="Password" required style="border-radius: 0.75rem;">
+                            <label for="password" class="text-muted"><i class="bi bi-lock me-2"></i>Password</label>
+                        </div>
+
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <div class="form-check">
+                                <input class="form-check-input shadow-none" type="checkbox" id="rememberMe">
+                                <label class="form-check-label text-muted" for="rememberMe">
+                                    Remember me
+                                </label>
+                            </div>
+                            <a href="forgot-password.html" class="text-primary text-decoration-none fw-medium">Forgot
+                                password?</a>
+                        </div>
+
+                        <button type="submit"
+                            class="btn btn-primary w-100 btn-lg mb-3 shadow-sm d-flex justify-content-center align-items-center"
+                            style="border-radius: 0.75rem; padding: 0.8rem;">
+                            Sign In <i class="bi bi-arrow-right ms-2 mt-1"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- App Scripts -->
+    <script src="js/config.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/common.js"></script>
+    <script src="js/pages/login.js"></script>
+</body>
+
+</html>
