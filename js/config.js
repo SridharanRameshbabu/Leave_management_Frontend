@@ -1,5 +1,5 @@
 // API Configuration
-const API_BASE_URL = 'http://localhost:5008/api';
+const API_BASE_URL = 'https://leave-management-system-z7jj.onrender.com/api';
 
 // Export for use in other modules
 if (typeof module !== 'undefined' && module.exports) {
